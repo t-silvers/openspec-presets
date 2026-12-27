@@ -1,0 +1,62 @@
+schema: quick
+
+operations:
+  apply:
+    guidance:
+      - Keep edits strictly scoped to the proposal; never silently narrow requirements or check off tasks on unverified work.
+  archive:
+    guidance:
+      - Keep permanent specs focused on durable behavior.
+
+lifecycle:
+  actions:
+    opsx-quick-verify:
+      title: Verify checks and targeted adversarial review
+      instructions: |
+        1. Run the closest existing project checks for the changed behavior and
+           `openspec validate --all --strict` (passing `--store <id>` when
+           applicable). Reopen affected tasks and stop if checks fail.
+        2. For changes with behavioral spec deltas (`specs/` present), spawn one
+           fresh, read-only, adversarial subagent (zero builder history) to run
+           `openspec-verify-change` on this change, checking real diff behavior,
+           scenario coverage, regressions, and substantive test diffs with
+           `file:line` citations (falling back inline if subagents are
+           unavailable). For trivial `skip_specs: true` doc/config edits, note
+           that the adversarial subagent was skipped and proceed.
+    opsx-quick-triage:
+      title: Critically triage findings and address earned issues
+      instructions: |
+        If adversarial verification ran, do not take its report at face value.
+        Classify each finding as `Fix`, `Reject` (citing `file:line` or test
+        proof), or `Ask User` (stop and ask). Do not unilaterally dismiss a
+        `CRITICAL` finding: run at most one evidence-backed pushback round with
+        the verifier subagent or pause for the user. Apply accepted fixes and
+        rerun affected checks and `openspec validate --all --strict`.
+    opsx-quick-archive:
+      title: Sync specs and archive the verified quick change
+      instructions: |
+        Once checks and `openspec validate --all --strict` pass on the final
+        diff with zero `Ask User` items and zero unresolved `CRITICAL` findings,
+        invoke `openspec-archive-change` (with `--store <id>` if applicable) and
+        proceed with `Sync now` without pausing when no sync blockers or archive
+        warnings exist. Otherwise stop and report the blocker.
+    opsx-quick-archive-gate:
+      title: Confirm quick change closure
+      instructions: |
+        Confirm all task checkboxes are complete, verification and any triage
+        cover the current diff with zero unresolved `CRITICAL` findings, and
+        `openspec validate --all --strict` passes (with `--store <id>` if
+        applicable) before syncing specs or archiving.
+  triggers:
+    - on: change.apply.completed
+      action: opsx-quick-verify
+      mode: auto
+    - on: change.apply.completed
+      action: opsx-quick-triage
+      mode: auto
+    - on: change.apply.completed
+      action: opsx-quick-archive
+      mode: auto
+    - on: change.archive.before
+      action: opsx-quick-archive-gate
+      mode: auto

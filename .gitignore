@@ -1,0 +1,5 @@
+.DS_Store
+.task/
+mise.local.toml
+mise.*.local.toml
+openspec/

@@ -1,0 +1,80 @@
+schema: spec-driven
+
+operations:
+  apply:
+    guidance:
+      - Keep edits scoped to the change; never silently narrow requirements or check off tasks on partial or unverified work.
+      - If probing or implementation disproves an assumption, pause or update the change artifacts rather than stacking workarounds.
+  archive:
+    guidance:
+      - Align user-facing docs with shipped behavior and keep permanent specs focused on durable behavior.
+
+lifecycle:
+  actions:
+    opsx-standard-verify:
+      title: Run checks and independent adversarial verification
+      instructions: |
+        1. Run the project's existing check or test entry point and
+           `openspec validate --all --strict` (passing `--store <id>` when the
+           change lives in a standalone store). Record commands and outcomes;
+           reopen affected tasks and stop if any check fails.
+        2. Spawn one fresh, read-only, adversarial subagent (zero builder
+           conversation history) to run `openspec-verify-change` on this change,
+           passing only the change name, any `--store <id>`, and the fresh
+           mechanical check receipt. Instruct it to verify real behavior in the
+           diff and codebase (not merely keyword presence), hunt for regressions,
+           unmet scenarios, silent spec narrowing, dead seams, and—when tests
+           changed substantively—vacuous assertions, implementation coupling, or
+           isolation leaks, citing concrete `file:line` evidence for every
+           finding. If the active harness cannot spawn subagents, run
+           `openspec-verify-change` inline from a fresh diff read and note that
+           subagent isolation was unavailable.
+    opsx-standard-triage:
+      title: Critically triage verification findings and address earned issues
+      instructions: |
+        Do not take the verification report at face value. Before editing,
+        classify every finding as `Fix`, `Reject`, or `Ask User`:
+        - `Fix`: genuine bug, unmet spec/scenario, vacuous or coupled test, or
+          stale spec/design premise (fix code/tests or update change artifacts).
+        - `Reject`: false positive, out-of-envelope defensive theater, or style
+          churn—cite concrete `file:line`, spec text, or executed test proof
+          rather than dismissing vaguely.
+        - `Ask User`: genuine ambiguity, scope expansion, or architectural
+          trade-off—stop and ask the user instead of guessing.
+        Do not unilaterally dismiss a `CRITICAL` finding: either run one
+        pushback round with the same verifier subagent using concrete evidence
+        (maximum 1 round) to confirm whether it withdraws the finding, or pause
+        for the user. Apply accepted fixes and rerun affected mechanical checks
+        and `openspec validate --all --strict`.
+    opsx-standard-archive:
+      title: Sync specs and archive the verified change
+      instructions: |
+        Once mechanical checks and `openspec validate --all --strict` pass on
+        the final diff with zero `Ask User` items and zero unresolved `CRITICAL`
+        findings, invoke `openspec-archive-change` (passing `--store <id>` when
+        applicable) and proceed with `Sync now` without pausing for confirmation
+        when no sync blockers or archive warnings exist. If checks fail, any
+        `Ask User` item exists, a sync blocker appears, or a `CRITICAL` dispute
+        remains unresolved, stop and report the blocker instead of archiving.
+    opsx-standard-archive-gate:
+      title: Confirm archive readiness
+      instructions: |
+        Run `openspec validate --all --strict` (with `--store <id>` if
+        applicable), confirm all task checkboxes are complete, verify docs match
+        shipped behavior, and confirm verification and triage receipts cover the
+        current diff with zero unresolved `CRITICAL` findings before syncing
+        specs or archiving. Do not re-spawn the verifier subagent if the diff
+        has not changed since triage.
+  triggers:
+    - on: change.apply.completed
+      action: opsx-standard-verify
+      mode: auto
+    - on: change.apply.completed
+      action: opsx-standard-triage
+      mode: auto
+    - on: change.apply.completed
+      action: opsx-standard-archive
+      mode: auto
+    - on: change.archive.before
+      action: opsx-standard-archive-gate
+      mode: auto

@@ -1,0 +1,46 @@
+name: quick
+version: 1
+description: Lean change workflow without a design artifact (proposal -> specs -> tasks)
+
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    description: Scoped problem statement and affected capabilities
+    template: proposal.md
+    instruction: |
+      Keep this brief: state the concrete problem, bounded scope, and affected
+      capabilities. Reuse exact existing capability paths from `openspec list --specs`
+      (passing `--store <id>` when using a standalone store). If no spec-level
+      behavior changes (docs, refactor, tooling), set `skip_specs: true` in
+      `.openspec.yaml` instead of inventing requirements.
+    requires: []
+  - id: specs
+    generates: "specs/**/*.md"
+    description: Focused behavioral deltas for affected capabilities
+    template: spec.md
+    instruction: |
+      Write one `specs/<capability-path>/spec.md` delta per affected capability
+      using ADDED, MODIFIED, REMOVED, or RENAMED Requirements headings. For a
+      new capability, start with `## Purpose` (50+ characters). Give each
+      requirement SHALL/MUST normative text (<= 500 characters) and at least one
+      `#### Scenario:` with GIVEN/WHEN and THEN steps. For MODIFIED requirements,
+      include the complete updated block so archive preserves all scenarios.
+    requires:
+      - proposal
+  - id: tasks
+    generates: tasks.md
+    description: Implementation and verification checklist
+    template: tasks.md
+    instruction: |
+      Write an ordered Markdown checkbox checklist (`- [ ] X.Y ...`) naming the
+      concrete verification step for each task.
+    requires:
+      - specs
+
+apply:
+  requires:
+    - tasks
+  tracks: tasks.md
+  instruction: |
+    Implement the scoped change, verify each task, and mark checkboxes complete
+    as you go. Pause if a blocker or disproven assumption appears.

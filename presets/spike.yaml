@@ -1,0 +1,33 @@
+schema: spike
+
+operations:
+  apply:
+    guidance:
+      - Stop at the stated abort criterion or timebox and record unanswered questions honestly.
+  archive:
+    guidance:
+      - Keep probe receipts with the spike; open a separate change for any durable implementation work.
+
+lifecycle:
+  actions:
+    opsx-spike-verify-receipts:
+      title: Verify probe receipts
+      instructions: |
+        Confirm each completed probe records its command or procedure, inputs,
+        and observed outcome. Separate observed facts from hypotheses, record
+        failed or skipped probes, and tie the decision to the proposal criteria.
+    opsx-spike-archive-gate:
+      title: Confirm spike closure
+      instructions: |
+        Run `openspec validate --all --strict` (with `--store <id>` if
+        applicable). Confirm the probe checklist is closed (with a reason for
+        any probe stopped at the timebox or abort criterion), the decision is
+        recorded (including inconclusive outcomes), zero spec deltas exist, and
+        any follow-up implementation change is noted before archiving.
+  triggers:
+    - on: change.apply.completed
+      action: opsx-spike-verify-receipts
+      mode: auto
+    - on: change.archive.before
+      action: opsx-spike-archive-gate
+      mode: auto

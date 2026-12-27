@@ -1,0 +1,43 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        openspec: ["2.4.0", "2.4.1"]
+    env:
+      OPENSPEC_VERSION: ${{ matrix.openspec }}
+      MISE_JOBS: "1"
+      MISE_GITHUB_ATTESTATIONS: "false"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          version: "2026.12.15"
+      - name: Install matrix OpenSpec version
+        run: mise install "github:Fission-AI/OpenSpec@$OPENSPEC_VERSION"
+      - name: Verify offline
+        env:
+          MISE_OFFLINE: "1"
+        run: |
+          mise exec "github:Fission-AI/OpenSpec@$OPENSPEC_VERSION" -- bash -e -c '
+            test "$(openspec --version)" = "$OPENSPEC_VERSION"
+            exec task check
+          '

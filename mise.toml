@@ -1,0 +1,5 @@
+[tools]
+"github:Fission-AI/OpenSpec" = { version = "2.4.1", github_attestations = false }
+jq = "1.8.2"
+shellcheck = "0.12.0"
+task = "3.55.0"

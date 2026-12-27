@@ -1,0 +1,32 @@
+name: spike
+version: 1
+description: Timeboxed discovery probe with receipts and decision (proposal -> tasks, zero specs)
+
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    description: Question, timebox, success/abort criteria, and scope boundary
+    template: proposal.md
+    instruction: |
+      Define the concrete uncertainty to resolve, the timebox, the criteria for
+      succeeding or stopping early, and the allowed probe boundary.
+    requires: []
+  - id: tasks
+    generates: tasks.md
+    description: Probe checklist, observed receipts vs. hypotheses, and decision
+    template: tasks.md
+    instruction: |
+      List the smallest decisive probes as checkboxes (`- [ ] X.Y ...`). Record
+      observed outputs separately from hypotheses and conclude with an explicit
+      decision and any follow-up change.
+    requires:
+      - proposal
+
+apply:
+  requires:
+    - proposal
+    - tasks
+  tracks: tasks.md
+  instruction: |
+    Run the scoped probes within the timebox, capture concrete receipts in
+    tasks.md, and stop when the decision criteria or abort trigger is met.
