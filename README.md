@@ -9,11 +9,11 @@ Presets standardize **how** coding agents plan, verify, and archive changes acro
 
 ## Presets
 
-| Preset | Flow | Best for | After apply |
-| --- | --- | --- | --- |
-| `standard` | `proposal → specs & design → tasks` | Everyday features and behavior changes | Runs checks, an independent verification subagent, triage & fixes, then syncs specs and archives |
-| `quick` | `proposal → specs → tasks` | Small fixes and doc updates *(no `design.md`)* | Same verify-and-archive loop for behavior changes, skipping the subagent on `skip_specs: true` edits |
-| `spike` | `proposal → tasks` | Timeboxed experiments *(no spec deltas)* | Verifies probe receipts and leaves archiving manual |
+| Preset     | Flow                                | Best for                                       | After apply                                                                                          |
+| ---------- | ----------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `standard` | `proposal → specs & design → tasks` | Everyday features and behavior changes         | Runs checks, an independent verification subagent, triage & fixes, then syncs specs and archives     |
+| `quick`    | `proposal → specs → tasks`          | Small fixes and doc updates _(no `design.md`)_ | Same verify-and-archive loop for behavior changes, skipping the subagent on `skip_specs: true` edits |
+| `spike`    | `proposal → tasks`                  | Timeboxed experiments _(no spec deltas)_       | Verifies probe receipts and leaves archiving manual                                                  |
 
 ## Quickstart
 

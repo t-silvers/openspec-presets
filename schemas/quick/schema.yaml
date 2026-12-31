@@ -15,7 +15,7 @@ artifacts:
       `.openspec.yaml` instead of inventing requirements.
     requires: []
   - id: specs
-    generates: "specs/**/*.md"
+    generates: 'specs/**/*.md'
     description: Focused behavioral deltas for affected capabilities
     template: spec.md
     instruction: |

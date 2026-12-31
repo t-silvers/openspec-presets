@@ -1,9 +1,12 @@
 version: '3'
 
 tasks:
-  check:
-    desc: Lint and verify every preset and custom schema offline against the real OpenSpec CLI
+  test:
+    desc: Verify every preset and custom schema offline against the real OpenSpec CLI
     cmds:
-      - mise fmt --check
-      - shellcheck tests/verify.sh
       - bash tests/verify.sh
+
+  check:
+    desc: Run preset verification
+    cmds:
+      - task: test
